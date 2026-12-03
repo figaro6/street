@@ -1,0 +1,757 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Shekel &amp; Street</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: masthead hero band → news ticker → swipeable number rail → edition focus → filtered news cards → agenda → WhatsApp → archive → method note */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#0f172a; --muted:#566079; --line:#dbe1eb;
+  --accent:#1d43c4; --accent-soft:#e5ebfc; --brass:#a87b22; --brass-soft:#f5ecd9;
+  --up:#0d7a49; --down:#c0311d; --flat:#566079;
+  --hero-a:#16349e; --hero-b:#0b1f63; --hero-ink:#ffffff; --hero-muted:#c8d3f5;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b101b; --surface:#141b2a; --ink:#e8ecf4; --muted:#98a3b9; --line:#253047;
+  --accent:#87a3ff; --accent-soft:#1b2648; --brass:#dcae55; --brass-soft:#2a2416;
+  --up:#41c88a; --down:#ff7b67; --flat:#98a3b9;
+  --hero-a:#1a3591; --hero-b:#0a1540; --hero-ink:#ffffff; --hero-muted:#b6c4f0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b101b; --surface:#141b2a; --ink:#e8ecf4; --muted:#98a3b9; --line:#253047;
+  --accent:#87a3ff; --accent-soft:#1b2648; --brass:#dcae55; --brass-soft:#2a2416;
+  --up:#41c88a; --down:#ff7b67; --flat:#98a3b9;
+  --hero-a:#1a3591; --hero-b:#0a1540; --hero-ink:#ffffff; --hero-muted:#b6c4f0; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px}
+.gut{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* Masthead */
+.hero{background:linear-gradient(140deg,var(--hero-a),var(--hero-b));color:var(--hero-ink)}
+.hero .wrap{padding-block:28px 34px;display:grid;gap:14px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:.01em}
+.logo span{color:var(--brass)}
+.logo{display:flex;align-items:center;gap:14px} .logo .mark{width:66px;height:44px;color:var(--brass);flex:none} .logo .rule{width:1px;height:30px;background:var(--hero-muted);opacity:.5} .logo .word span{color:var(--brass)} .logo .word{font-size:1.25rem;color:var(--hero-ink)} @media (max-width:600px){.logo .mark{width:54px;height:36px}.logo .rule{height:24px}.logo .word{font-size:1.1rem}}
+.stamp{font-family:var(--mono);font-size:.78rem;color:var(--hero-muted)}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--hero-muted)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;margin:0;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--brass)}
+.lede{max-width:68ch;margin:0;color:var(--hero-ink);opacity:.93;font-size:1.02rem}
+
+/* Ticker */
+.ticker{background:var(--surface);border-bottom:1px solid var(--line);overflow:hidden}
+.ticker-track{display:flex;gap:40px;width:max-content;padding-block:11px;animation:roll 70s linear infinite;font-size:.88rem}
+.ticker-track span b{font-family:var(--mono);font-weight:500;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin-right:8px}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker-track{animation:none;flex-wrap:wrap;width:auto;gap:8px 28px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}.ticker-track [aria-hidden]{display:none}}
+
+/* Section heads */
+.sec{padding-block:34px 0}
+.desk{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 6px}
+.sec h2{font-family:var(--display);font-weight:700;font-size:1.55rem;line-height:1.15;margin:0 0 16px;text-wrap:balance}
+
+/* Number rail */
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.tile{flex:0 0 300px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile.big{flex-basis:380px;background:var(--brass-soft);border-color:transparent}
+.tlabel{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile.big .tlabel{color:var(--brass)}
+.tnum{font-family:var(--display);font-weight:800;font-size:3.4rem;line-height:1;color:var(--down)}
+.tile h3{font-family:var(--display);font-weight:700;font-size:1.12rem;line-height:1.25;margin:0}
+.tile p{margin:0;font-size:.92rem}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding-block:8px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.k{font-weight:600;font-size:.92rem;min-width:0}
+.k small{display:block;font-weight:400;color:var(--muted);font-size:.76rem;line-height:1.35}
+.v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.95rem;text-align:right}
+.chg{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.8rem;text-align:right;min-width:62px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+.src{font-size:.74rem;color:var(--muted);line-height:1.4}
+.hint{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:4px 0 0}
+
+/* Edition focus */
+.focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.fbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.fbox h3{font-family:var(--display);font-size:1.05rem;margin:0 0 8px}
+.fbox ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem}
+.fbox.note{background:var(--accent-soft);border-color:transparent}
+
+/* News */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:inherit;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.tag.hl{background:var(--brass-soft);color:var(--brass)}
+.cnum{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1}
+.card h3{font-family:var(--display);font-weight:700;font-size:1.08rem;line-height:1.25;margin:0;text-wrap:balance}
+.card p{margin:0;font-size:.92rem}
+.card .foot{margin-top:auto;display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-top:8px;border-top:1px solid var(--line)}
+.card .foot a{font-weight:600;font-size:.86rem;text-decoration:none;white-space:nowrap}
+.tk{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.9rem}
+.cards.sa .card{background:var(--brass-soft);border-color:transparent}
+.cards.sa .tag{background:var(--surface);color:var(--brass)}
+
+/* Agenda */
+.agenda{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ag{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.ag:first-child{border-top:0}
+.ag .d{font-family:var(--mono);font-size:.8rem;color:var(--brass);font-weight:500}
+.ag ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem}
+@media (max-width:520px){.ag{grid-template-columns:1fr;gap:6px}}
+
+/* WhatsApp + archive */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.btn{font:inherit;font-weight:600;justify-self:start;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:var(--surface);cursor:pointer}
+textarea{width:100%;min-height:220px;font-family:var(--mono);font-size:.8rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.status{font-size:.85rem;color:var(--up);min-height:1.2em}
+.arch{list-style:none;margin:0;padding:0;display:grid}
+.arch li{display:flex;justify-content:space-between;gap:12px;padding-block:10px;border-top:1px solid var(--line)}
+.arch li:first-child{border-top:0}
+.cur{font-family:var(--mono);font-size:.74rem;color:var(--brass)}
+
+.legal{font-size:.8rem;color:var(--muted);max-width:90ch;margin:0}
+footer{padding-block:34px 48px;display:grid;gap:14px}
+footer h2{font-family:var(--display);font-size:1.1rem;margin:0}
+
+/* Global view: FT + The Economist */
+.brief{list-style:none;margin:0;padding:0;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.brief li{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line);font-size:.95rem}
+.brief li:first-child{border-top:0}
+.brief b{font-family:var(--mono);font-weight:500;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);padding-top:3px}
+.sub{font-family:var(--display);font-weight:700;font-size:1.1rem;margin:22px 0 12px}
+
+/* Section jump bar (sticky, thumb-friendly) */
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(env(safe-area-inset-top, 0px) + 56px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+.jump{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.jump .wrap::-webkit-scrollbar{display:none}
+.jump a{flex:0 0 auto;font-size:.84rem;font-weight:600;text-decoration:none;color:var(--ink);padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+
+/* iPhone and other narrow screens */
+@media (max-width:600px){
+  body{font-size:16px;line-height:1.6}
+  .hero .wrap{padding-block:20px 24px;gap:10px}
+  .hero h1{font-size:2.1rem}
+  .lede{font-size:1rem}
+  .ticker-track{font-size:.92rem;padding-block:10px}
+  .sec{padding-block:28px 0}
+  .sec h2{font-size:1.32rem;margin-bottom:12px}
+  .rail{gap:10px;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px));scroll-padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+  .tile{flex-basis:86%;padding:16px}
+  .tile.big{flex-basis:92%}
+  .tnum{font-size:2.7rem}
+  .tile h3{font-size:1.15rem}
+  .tile p{font-size:1rem;line-height:1.6}
+  .k{font-size:.98rem}
+  .k small{font-size:.8rem}
+  .v{font-size:1rem}
+  .chg{min-width:58px;font-size:.86rem}
+  .src{font-size:.8rem}
+  .focus{grid-template-columns:1fr;gap:10px}
+  .fbox{padding:16px}
+  .fbox ul,.tk{font-size:1rem;line-height:1.55;gap:8px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+  .chip{flex:0 0 auto;padding:9px 16px;font-size:.92rem}
+  .cards{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px;gap:10px}
+  .card h3{font-size:1.18rem}
+  .card p{font-size:1rem;line-height:1.6}
+  .cnum{font-size:1.75rem}
+  .card .foot{flex-wrap:wrap;align-items:center}
+  .card .foot a{padding:8px 0;font-size:.95rem}
+  .brief li{grid-template-columns:1fr;gap:4px;padding:14px 16px;font-size:1rem}
+  .ag{padding:14px 16px}
+  .ag ul{font-size:1rem}
+  .legal{font-size:.88rem}
+}
+</style>
+
+
+
+
+
+
+<header class="hero gut">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><svg class="mark" viewBox="0 0 72 48" role="img" aria-label="OM"><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="24" r="12"/><line x1="20" y1="5" x2="20" y2="43"/><path d="M37 36V12l11.5 16L60 12v24"/></g></svg><span class="rule" aria-hidden="true"></span><span class="word">Shekel <span>&amp;</span> Street</span></div>
+      <div class="stamp">Thursday 3 Dec 2026 · 06:15 Tel Aviv</div>
+    </div>
+    <div class="eyebrow">Morning edition · US close 23:00 · after-hours earnings · Asia midday</div>
+    <h1>Good morning, <em>Tel Aviv.</em></h1>
+    <p class="lede">Wall Street ended split on Wednesday. The Dow rose 0.6% for its longest winning run in more than a year, while the Nasdaq slipped 0.4% as Nvidia fell 3% after its Washington grilling. After the bell, Salesforce sank 11% on a slower-growth forecast and Snowflake jumped about 10%. Overnight the AI trade is back in Asia: the Kospi is up 3% and Nasdaq futures have turned 0.6% higher, before Jensen Huang faces the Senate in public today.</p>
+  </div>
+</header>
+
+<div class="ticker" aria-label="In brief">
+  <div class="ticker-track">
+    <span><b>Close</b>Dow +0.6%, S&amp;P flat, Nasdaq −0.4% (Bloomberg)</span>
+    <span><b>Salesforce</b>−11% after hours on weak Q4 guidance (Bloomberg)</span>
+    <span><b>Snowflake</b>+10% after hours as growth speeds up (Seeking Alpha)</span>
+    <span><b>Nvidia</b>−3.0%; Huang before the Senate today (Bloomberg)</span>
+    <span><b>Asia</b>Kospi +3.2%, Nikkei +1.6% (Bloomberg)</span>
+    <span><b>Citi</b>S&amp;P 500 target 8,300 for end-2027 (Bloomberg)</span>
+    <span><b>Hormuz</b>15 escorted ships hit by Iran in late November (NYT via Seeking Alpha)</span>
+    <span><b>Cellcom</b>Buys Icon Group for NIS 500m (Calcalist)</span>
+    <span aria-hidden="true"><b>Close</b>Dow +0.6%, S&amp;P flat, Nasdaq −0.4% (Bloomberg)</span>
+    <span aria-hidden="true"><b>Salesforce</b>−11% after hours on weak Q4 guidance (Bloomberg)</span>
+    <span aria-hidden="true"><b>Snowflake</b>+10% after hours as growth speeds up (Seeking Alpha)</span>
+    <span aria-hidden="true"><b>Nvidia</b>−3.0%; Huang before the Senate today (Bloomberg)</span>
+    <span aria-hidden="true"><b>Asia</b>Kospi +3.2%, Nikkei +1.6% (Bloomberg)</span>
+    <span aria-hidden="true"><b>Citi</b>S&amp;P 500 target 8,300 for end-2027 (Bloomberg)</span>
+    <span aria-hidden="true"><b>Hormuz</b>15 escorted ships hit by Iran in late November (NYT via Seeking Alpha)</span>
+    <span aria-hidden="true"><b>Cellcom</b>Buys Icon Group for NIS 500m (Calcalist)</span>
+  </div>
+</div>
+
+<nav class="jump gut" aria-label="Jump to section">
+  <div class="wrap">
+    <a href="#numbers-h">Numbers</a>
+    <a href="#news-h">News</a>
+    <a href="#global-h">FT &amp; Economist</a>
+    <a href="#sa-h">Analysis</a>
+    <a href="#agenda-h">Agenda</a>
+    <a href="#archives">Archive</a>
+  </div>
+</nav>
+
+<main class="gut">
+<div class="wrap">
+
+  <section class="sec" aria-labelledby="numbers-h">
+    <p class="desk">Key numbers</p>
+    <h2 id="numbers-h">Software stumbles, Asia buys the AI dip</h2>
+    <div class="rail" tabindex="0" aria-label="Key numbers, scroll sideways">
+<article class="tile big">
+<div class="tlabel">Number of the day</div>
+<div class="tnum">−11%</div>
+<h3>Salesforce sinks after hours on a slowdown forecast</h3>
+<p>Salesforce had its biggest quarter ever: revenue rose 13% to $11.6bn, including $470m from Informatica. But it expects only 8–10% growth this quarter, with revenue of $12.1–12.3bn, below Wall Street's hopes. The shares fell about 11% in late trading from a $192.37 close. For investors, it revives the fear that AI is squeezing old-style software, even as Snowflake's numbers show data platforms are winning.</p>
+<div class="src">After-hours move from Bloomberg's Markets Wrap (Seeking Alpha and Bizportal reported −9% to −10% earlier in the session); results and guidance from Bizportal; close from Bloomberg's quote page.</div>
+</article>
+<article class="tile">
+<div class="tlabel">United States · Wednesday close</div>
+<div class="rows">
+<div class="row"><div class="k">S&amp;P 500</div><div class="v">7,401.26</div><div class="chg flat">−0.04%</div></div>
+<div class="row"><div class="k">Dow Jones</div><div class="v">51,257.32</div><div class="chg up">+0.63%</div></div>
+<div class="row"><div class="k">Nasdaq Composite</div><div class="v">24,689.01</div><div class="chg down">−0.45%</div></div>
+<div class="row"><div class="k">Nasdaq 100</div><div class="v">27,367.55</div><div class="chg down">−0.57%</div></div>
+<div class="row"><div class="k">VIX</div><div class="v">18.38</div><div class="chg up">−4.6%</div></div>
+<div class="row"><div class="k">Nvidia</div><div class="v">$151.72</div><div class="chg down">−3.00%</div></div>
+<div class="row"><div class="k">S&amp;P futures<small>05:51 Tel Aviv</small></div><div class="v">7,420.00</div><div class="chg flat">+0.07%</div></div>
+<div class="row"><div class="k">Nasdaq 100 futures</div><div class="v">27,573.75</div><div class="chg up">+0.58%</div></div>
+</div>
+<div class="src">Bloomberg quote pages: Wednesday's close (23:00 Tel Aviv) and futures at 05:50 Tel Aviv. A falling VIX is shown in green.</div>
+</article>
+<article class="tile">
+<div class="tlabel">Treasuries · 06:03 Tel Aviv</div>
+<div class="rows">
+<div class="row"><div class="k">US 2-year</div><div class="v">4.87%</div><div class="chg down">+1.3 bp</div></div>
+<div class="row"><div class="k">US 5-year</div><div class="v">4.93%</div><div class="chg down">+1.8 bp</div></div>
+<div class="row"><div class="k">US 10-year</div><div class="v">5.08%</div><div class="chg down">+2.0 bp</div></div>
+<div class="row"><div class="k">US 30-year</div><div class="v">5.43%</div><div class="chg down">+2.1 bp</div></div>
+</div>
+<div class="src">Bloomberg generic yields in Asian trading; changes against the previous close. Rising yields are shown in red. A Fed hike on 9 December is still expected.</div>
+</article>
+<article class="tile">
+<div class="tlabel">Asia overnight &amp; Europe</div>
+<div class="rows">
+<div class="row"><div class="k">Kospi<small>06:01 Tel Aviv</small></div><div class="v">5,519.46</div><div class="chg up">+3.19%</div></div>
+<div class="row"><div class="k">Nikkei 225</div><div class="v">61,602.30</div><div class="chg up">+1.60%</div></div>
+<div class="row"><div class="k">S&amp;P/ASX 200</div><div class="v">9,124.50</div><div class="chg up">+0.64%</div></div>
+<div class="row"><div class="k">Hang Seng</div><div class="v">22,446.05</div><div class="chg down">−0.96%</div></div>
+<div class="row"><div class="k">Shanghai Composite</div><div class="v">3,667.94</div><div class="chg flat">0.00%</div></div>
+<div class="row"><div class="k">Stoxx 600<small>Wednesday close</small></div><div class="v">656.02</div><div class="chg up">+1.12%</div></div>
+</div>
+<div class="src">Bloomberg quote pages, 05:42–06:04 Tel Aviv (Asian markets mid-session).</div>
+</article>
+<article class="tile">
+<div class="tlabel">Israel · stocks &amp; policy</div>
+<div class="rows">
+<div class="row"><div class="k">TA-35<small>Wednesday close</small></div><div class="v">4,056.13</div><div class="chg down">−0.34%</div></div>
+<div class="row"><div class="k">TA-125</div><div class="v">3,989.15</div><div class="chg down">−0.53%</div></div>
+<div class="row"><div class="k">Banks index</div><div class="v">—</div><div class="chg down">−2.33%</div></div>
+<div class="row"><div class="k">Insurance index</div><div class="v">—</div><div class="chg down">−1.42%</div></div>
+<div class="row"><div class="k">Technology index</div><div class="v">—</div><div class="chg up">+1.32%</div></div>
+<div class="row"><div class="k">Bank of Israel rate<small>next decision early January</small></div><div class="v">3.25%</div><div class="chg flat">unchanged</div></div>
+</div>
+<div class="src">TA-35 and TA-125 from Bloomberg (17:24 close); sector moves from Globes' market close report.</div>
+</article>
+<article class="tile">
+<div class="tlabel">Israel · Shahar curve</div>
+<div class="rows">
+<div class="row"><div class="k">Aug 2029<small>GOI0829</small></div><div class="v">n/a</div><div class="chg flat">—</div></div>
+<div class="row"><div class="k">Jul 2031<small>GOI0731</small></div><div class="v">n/a</div><div class="chg flat">—</div></div>
+<div class="row"><div class="k">Oct 2035<small>GOI1035</small></div><div class="v">n/a</div><div class="chg flat">—</div></div>
+<div class="row"><div class="k">Nov 2052<small>GOI1152</small></div><div class="v">n/a</div><div class="chg flat">—</div></div>
+<div class="row"><div class="k">Oct 2035 vs US 10y</div><div class="v">n/a</div><div class="chg flat">—</div></div>
+</div>
+<div class="src">TASE's security page loaded blank and froze the browser tab again, so no yields are shown. The last reading was 4.04% for the Oct 2035 bond (Monday 30 November close).</div>
+</article>
+<article class="tile">
+<div class="tlabel">Currencies</div>
+<div class="rows">
+<div class="row"><div class="k">USD/ILS<small>22:58 Tel Aviv</small></div><div class="v">3.2769</div><div class="chg down">+0.81%</div></div>
+<div class="row"><div class="k">EUR/ILS</div><div class="v">3.5518</div><div class="chg down">+0.62%</div></div>
+<div class="row"><div class="k">Dollar index<small>05:49</small></div><div class="v">105.03</div><div class="chg flat">+0.19%</div></div>
+<div class="row"><div class="k">EUR/USD</div><div class="v">1.0820</div><div class="chg flat">−0.17%</div></div>
+<div class="row"><div class="k">USD/JPY</div><div class="v">160.80</div><div class="chg flat">−0.01%</div></div>
+</div>
+<div class="src">Bloomberg; shekel crosses as of Wednesday's late New York trade, others in Asian trading. A higher USD/ILS means a weaker shekel (red). Bank of Israel's representative rate was 3.258.</div>
+</article>
+<article class="tile">
+<div class="tlabel">Energy &amp; gold · 05:50</div>
+<div class="rows">
+<div class="row"><div class="k">Brent<small>Feb contract</small></div><div class="v">$95.40</div><div class="chg flat">+0.07%</div></div>
+<div class="row"><div class="k">WTI<small>Jan contract</small></div><div class="v">$87.05</div><div class="chg flat">+0.07%</div></div>
+<div class="row"><div class="k">Natural gas (Henry Hub)</div><div class="v">$3.50</div><div class="chg up">−1.44%</div></div>
+<div class="row"><div class="k">Gold (spot)</div><div class="v">$3,665.66</div><div class="chg up">+0.20%</div></div>
+</div>
+<div class="src">Bloomberg; changes against the last settlement. Falling energy prices are shown in green.</div>
+</article>
+<article class="tile">
+<div class="tlabel">Crypto · 06:03</div>
+<div class="rows">
+<div class="row"><div class="k">Bitcoin<small>YTD −32%</small></div><div class="v">$59,374</div><div class="chg up">+0.43%</div></div>
+<div class="row"><div class="k">Ether<small>YTD −44%</small></div><div class="v">$1,664</div><div class="chg up">+0.48%</div></div>
+</div>
+<div class="src">Bloomberg (XBTUSD and XETUSD, live; XBT gave $59,298).</div>
+</article>
+    </div>
+    <p class="hint">← scroll sideways →</p>
+  </section>
+
+  <section class="sec" aria-labelledby="focus-h">
+    <p class="desk">Edition focus</p>
+    <h2 id="focus-h">The close, the late reports and Asia</h2>
+    <div class="focus">
+      <div class="fbox">
+        <h3>How Wall Street closed</h3>
+        <ul>
+          <li>Dow +0.6%: longest run up in over a year.</li>
+          <li>Nvidia −3% after the Teter hearing.</li>
+          <li>Chips lower, defensives bid.</li>
+          <li>VIX down 4.6% to 18.4.</li>
+        </ul>
+      </div>
+      <div class="fbox">
+        <h3>After the bell</h3>
+        <ul>
+          <li>Salesforce −11%: Q4 growth seen at 8–10%.</li>
+          <li>Snowflake +10%: product revenue +45%.</li>
+          <li>Five Below +7% on 15.9% comparable sales.</li>
+          <li>C3.ai −18% after pulling its forecast.</li>
+        </ul>
+      </div>
+      <div class="fbox note">
+        <h3>Asia overnight · today</h3>
+        <ul>
+          <li>Kospi +3.2%, Nikkei +1.6%, Hang Seng −1%.</li>
+          <li>Nasdaq futures +0.6% despite Salesforce.</li>
+          <li>Today: Huang's public Senate hearing.</li>
+          <li>Kroger before the open; Tesla AGM.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="news-h">
+    <p class="desk">News of the day</p>
+    <h2 id="news-h">The stories behind the numbers</h2>
+    <div class="chips" role="group" aria-label="Filter news">
+      <button class="chip" type="button" data-desk="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-desk="us" aria-pressed="false">US</button>
+      <button class="chip" type="button" data-desk="israel" aria-pressed="false">Israel</button>
+      <button class="chip" type="button" data-desk="energy" aria-pressed="false">Energy</button>
+      <button class="chip" type="button" data-desk="crypto" aria-pressed="false">Crypto</button>
+    </div>
+    <div class="cards" id="cards">
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · Salesforce</span></div>
+<div class="cnum down">−11%</div>
+<h3>Salesforce forecasts slower growth; shares slide late</h3>
+<p>Third-quarter revenue rose 13% to a record $11.6bn, and subscription revenue grew 14%. The company even lifted its annual forecast by $75m. But it guided to only 8–10% growth this quarter and adjusted EPS of $3.39–3.41. The drop briefly dragged Nasdaq futures lower in Asia before they recovered.</p>
+<div class="foot"><span class="src">Bloomberg · Bizportal · 2/12</span><a href="https://www.bizportal.co.il/general/news/article/20051544" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · Snowflake</span></div>
+<div class="cnum up">+10%</div>
+<h3>Snowflake's growth speeds up for a fourth quarter</h3>
+<p>Product revenue jumped 45% to $1.68bn, up from 29% growth a year ago, and net revenue retention rose to 129%. Snowflake raised its annual product revenue forecast to $6.23bn. Five Below rose 7% on a 15.9% jump in comparable sales. C3.ai fell about 18% after withdrawing its revenue forecast (headline only).</p>
+<div class="foot"><span class="src">Seeking Alpha · Bizportal · 2/12</span><a href="https://seekingalpha.com/news/4678919" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · Nvidia</span></div>
+<div class="cnum down">−3.0%</div>
+<h3>Nvidia's lawyer grilled; Huang faces the Senate today</h3>
+<p>Lawmakers say general counsel Tim Teter contradicted Huang during a 10-hour session, and the stock fell another 0.9% after hours. Representative Meeks said the company had no real person in charge of compliance. Nvidia will now appoint a chief compliance officer and make foreign cloud providers verify where its chips are. Huang testifies in a televised Senate Banking hearing today.</p>
+<div class="foot"><span class="src">Bloomberg · The Economist · 2–3/12</span><a href="https://www.bloomberg.com/news/articles/2026-12-02/five-takeaways-from-huang-s-11-hour-questioning-in-washington" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · the close</span></div>
+<div class="cnum up">+0.6%</div>
+<h3>Dow extends its winning run as tech lags</h3>
+<p>The Dow rose for a seventh day, its longest streak in more than a year (Calcalist), while the S&amp;P 500 ended flat and the Nasdaq 100 fell 0.6%. ADP data showing steady hiring kept a Fed hike on 8–9 December in play. Bank of America's economist says Friday's jobs report should keep the Fed focused on inflation.</p>
+<div class="foot"><span class="src">Bloomberg · Calcalist · 2/12</span><a href="https://www.bloomberg.com/markets" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · outlook</span></div>
+<div class="cnum up">8,300</div>
+<h3>Citi sees the S&amp;P 500 up 12% by end-2027</h3>
+<p>Citi's Scott Chronert says a slower chip-earnings path is already more than priced in, so semiconductors can still rally. He expects Fed tightening to peak in the first quarter and cuts in the second half. His target sits mid-pack: Morgan Stanley is at 8,700 and Ed Yardeni at 9,000, while Bank of America has the Street's lowest.</p>
+<div class="foot"><span class="src">Bloomberg · 3/12</span><a href="https://www.bloomberg.com/news/articles/2026-12-03/citigroup-says-s-p-500-to-climb-12-by-end-of-next-year-to-8-300" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="us">
+<div class="top"><span class="tag">US · trading hours</span></div>
+<div class="cnum flat">23h</div>
+<h3>Nasdaq starts near round-the-clock trading on Sunday night</h3>
+<p>From the night of 6–7 December, Nasdaq-listed shares will trade 23 hours a day, five days a week, after SEC approval in April. For Israeli investors this means US stocks can be traded during Tel Aviv's working day. Liquidity outside normal hours is likely to be thin at first.</p>
+<div class="foot"><span class="src">Calcalist · 3/12</span><a href="https://www.calcalist.co.il/market" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="energy">
+<div class="top"><span class="tag">Energy · Hormuz</span></div>
+<div class="cnum down">15 ships</div>
+<h3>Hormuz clashes worse than the Pentagon disclosed</h3>
+<p>The New York Times reports that Iranian drones and missiles hit at least 15 merchant ships under US naval escort in the second half of November. Iran also downed eight US drones last month; 69 have been lost since February. Brent is holding its two-day gain at about $95.4 despite talk of a glut.</p>
+<div class="foot"><span class="src">Seeking Alpha news · Bloomberg · 2–3/12</span><a href="https://seekingalpha.com/news/4678912" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="israel">
+<div class="top"><span class="tag">Israel · TASE</span></div>
+<div class="cnum down">−2.3%</div>
+<h3>Banks drag Tel Aviv lower; clean energy rallies</h3>
+<p>The TA-35 fell 0.34% as banks lost 2.3%, with Discount −2.8% and Mizrahi −2.6%. Enlight jumped 6.9%, Doral 5.1% and Ormat 4.1%; Teva added 2.6%. Turnover was NIS 4.4bn in shares. The dollar ended New York trading up 0.8% at NIS 3.277, which may weigh on the open.</p>
+<div class="foot"><span class="src">Globes · Bloomberg · 2/12</span><a href="https://en.globes.co.il/en/" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="israel">
+<div class="top"><span class="tag">Israel · telecoms</span></div>
+<div class="cnum flat">NIS 500m</div>
+<h3>Cellcom agrees to buy Icon Group and delist it</h3>
+<p>Cellcom will acquire the parent of the iDigital chain, which sells Apple devices, for NIS 500m through a reverse triangular merger. Icon will leave the TASE if its shareholders approve. It is Cellcom's biggest deal since it bought Golan Telecom for NIS 720m in 2020. The Sky fund exits at the price it had asked for.</p>
+<div class="foot"><span class="src">Calcalist · 3/12</span><a href="https://www.calcalist.co.il/market" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="israel">
+<div class="top"><span class="tag">Israel · credit cards</span></div>
+<div class="cnum flat">3rd bidder</div>
+<h3>The race for Cal heats up</h3>
+<p>Discount has reopened the data rooms for its credit-card unit Cal. Carasso Motors, worth NIS 2.4bn, is the third car importer weighing a bid, possibly with a financial partner. George Horesh's Union group is teaming up with Centerbridge and Gallatin. Bank of Jerusalem said on Monday it is also studying a bid.</p>
+<div class="foot"><span class="src">Calcalist · Bizportal · 1–3/12</span><a href="https://www.calcalist.co.il/market" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="israel">
+<div class="top"><span class="tag">Israel · Buffett</span></div>
+<div class="cnum up">$6bn</div>
+<h3>Buffett's Israeli bet: ISCAR paid off, Teva did not</h3>
+<p>Buffett's 2006 purchase of 80% of ISCAR for $4bn was Berkshire's first acquisition of a company based outside the US. He paid $2.05bn for the rest in 2013, and the IMC group now earns billions of dollars a year. Berkshire's investment in Teva ended in a loss. Separately, Playtika told staff it will cut about 15% of jobs, its second round this year (Globes).</p>
+<div class="foot"><span class="src">Bizportal · Globes · 2/12</span><a href="https://www.bizportal.co.il/general/news/article/20051449" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card" data-desk="crypto">
+<div class="top"><span class="tag">Crypto</span></div>
+<div class="cnum up">$59.4k</div>
+<h3>Bitcoin edges up but stays below $60,000</h3>
+<p>Bitcoin gained 0.4% overnight and ether 0.5%, still down 32% and 44% this year. A Seeking Alpha author sees bitcoin as a liquidity-sensitive asset to buy if the Fed is forced to add reserves (see Analyst view). No major crypto story was read in full this morning.</p>
+<div class="foot"><span class="src">Bloomberg · 3/12</span><a href="https://www.bloomberg.com/crypto" target="_blank" rel="noopener">Read →</a></div>
+</article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="global-h">
+    <p class="desk">Global view · FT &amp; The Economist</p>
+    <h2 id="global-h">The world beyond the tickers</h2>
+
+    <h3 class="sub">The Economist · The world in brief, 3 December</h3>
+    <ul class="brief">
+<li><b>Nvidia</b><span>Huang testifies in public before the Senate Banking Committee today. Lawmakers have accused him of "wilful blindness". Semafor reports that Trump has floated a government stake in Nvidia.</span></li>
+<li><b>Tesla</b><span>Tesla holds its annual meeting today. Investors want details of a possible merger with SpaceX, which would combine chips, orbital data centres, robotaxis and robots, but faces regulatory and political hurdles.</span></li>
+<li><b>China</b><span>Beijing named its "national team" of state buyers for the first time, signalling a floor under shares. A services survey today is unlikely to offset the weak factory data.</span></li>
+<li><b>NATO</b><span>Rubio warned NATO ministers that the Ukraine war risks spreading, after Russian missiles entered Poland and Ukraine hit Russian ships in Libya.</span></li>
+<li><b>West Bank</b><span>Israel's army removed six settler outposts and arrested 13 settlers after attacks on churches, a rare curb on settler violence.</span></li>
+<li><b>Gulf</b><span>The UAE left the US-Egypt-Saudi Quad on Sudan after its peace plan was not fully adopted. It denies backing the RSF militia.</span></li>
+<li><b>Buffett</b><span>Berkshire's class-A share has passed $850,000; it ended 1965 at $12.</span></li>
+    </ul>
+    <p class="src" style="margin-top:8px">The Economist, 3 December edition (Rubio, West Bank and UAE items carried over, still current) · <a href="https://www.economist.com/the-world-in-brief" target="_blank" rel="noopener">Read →</a></p>
+
+    <h3 class="sub">Financial Times · key reads</h3>
+    <div class="cards">
+<article class="card">
+<div class="top"><span class="tag hl">FT · Nvidia</span></div>
+<div class="cnum down">10 hours</div>
+<h3>Teter blasted for "alarming cluelessness"</h3>
+<p>House China committee chair John Moolenaar says Nvidia's top lawyer claimed never to have heard of China's Ministry of State Security. He also could not answer questions on the alleged Alice Huang smuggling ring or Megaspeed. Moolenaar says the two testimonies showed a pattern of disregard for national security, a serious blow to Nvidia's credibility.</p>
+<div class="foot"><span class="src">Financial Times · 3/12</span><a href="https://www.ft.com/content/cb35c556-53fa-435b-84d5-47ec585088a0" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag hl">FT · energy</span></div>
+<div class="cnum flat">+3%</div>
+<h3>Exxon and Chevron bank the windfall, not new wells</h3>
+<p>The two oil majors will raise combined capex only about 3% in 2027, resisting Trump's push to drill. They cut net debt by $11bn and $13bn in nine months, and Exxon keeps $20bn of buybacks. Chevron trims US shale spending by 15% and holds the Permian flat, putting money into Argentina, Guyana and West Africa. Less US supply response keeps oil prices supported.</p>
+<div class="foot"><span class="src">Financial Times · 2/12</span><a href="https://www.ft.com/content/73bd2124-1ac6-4db8-9c84-5ae95a10d6de" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag hl">FT · Russia</span></div>
+<div class="cnum down">$55.8bn</div>
+<h3>War pushes Russia into costly borrowing</h3>
+<p>Russia expects to spend Rbs4.6tn on debt interest in 2027, up 17% and more than four times the 2021 level. That is almost 30% more than it will spend on health and education combined. Debt is set to pass 19% of GDP: low by Western standards, but a sharp break with Putin's prized fiscal restraint.</p>
+<div class="foot"><span class="src">Financial Times · 2/12</span><a href="https://www.ft.com/content/dfc62b1e-32d7-4cfe-83b4-f69f9ecf1c25" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag hl">FT · Alphaville</span></div>
+<div class="cnum up">Berkshire</div>
+<h3>Buffett against the best hedge funds</h3>
+<p>In 2008 Buffett bet that an S&amp;P 500 index fund would beat a group of hedge funds over ten years, and he won easily. FT Alphaville now compares Berkshire itself with the top-performing hedge funds, and finds it stands up very well. The lesson Buffett drew still holds: returns come and go, but fees always stay.</p>
+<div class="foot"><span class="src">Financial Times · 2/12</span><a href="https://www.ft.com/content/36a10ee0-5642-4fa2-aaf7-1e55fdbf6851" target="_blank" rel="noopener">Read →</a></div>
+</article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="sa-h">
+    <p class="desk">Analyst view · Seeking Alpha</p>
+    <h2 id="sa-h">Bulls see 9,000; bears see cracks in AI credit</h2>
+    <p class="src" style="margin:-6px 0 16px">Takeaways from each article's Summary bullets (Seeking Alpha, 2 December, trending this morning), none shown in earlier editions. These are contributors' opinions, not recommendations.</p>
+    <div class="cards sa">
+<article class="card">
+<div class="top"><span class="tag">Bull · Broadcom</span></div>
+<div class="cnum up">+30%</div>
+<h3>Broadcom: priced like a cyclical, built like a utility</h3>
+<p class="src" style="margin:0">Down about 35% in six months, from $481 to $312.</p>
+<ul class="tk">
+<li>A cautious DCF shows over 30% upside.</li>
+<li>Assumes $290bn of FY27–28 AI revenue, 15% below target.</li>
+<li>Trades at 18.7x forward non-GAAP earnings.</li>
+<li>Risks: few customers, MediaTek, regulation; results 9 Dec.</li>
+</ul>
+<div class="foot"><span class="src">Red Wood Investments · 2/12 · Buy</span><a href="https://seekingalpha.com/article/4973617" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag">Bull · S&amp;P 500</span></div>
+<div class="cnum up">9,000</div>
+<h3>2027: rotation out of tech into the rest</h3>
+<p class="src" style="margin:0">Target range 8,300–9,000 for end-2027.</p>
+<ul class="tk">
+<li>Earnings growth broadens beyond tech.</li>
+<li>Healthcare, financials, industrials gain from AI efficiency.</li>
+<li>SPY at 17.7x forward; typical EPS growth 11.4%.</li>
+<li>Risks: rate hikes and hyperscaler capex cuts.</li>
+</ul>
+<div class="foot"><span class="src">Cain Lee · 2/12 · bullish</span><a href="https://seekingalpha.com/article/4974156" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag">Bear · chips</span></div>
+<div class="cnum down">Sell</div>
+<h3>SMH: sell after a 17% bounce</h3>
+<p class="src" style="margin:0">Downgraded from Hold after a tactical upgrade.</p>
+<ul class="tk">
+<li>The bounce rode a perceived "Trump put" on Nvidia.</li>
+<li>AI token prices keep collapsing.</li>
+<li>Expects AI capex to be cut next year.</li>
+<li>Sees the chip selloff resuming.</li>
+</ul>
+<div class="foot"><span class="src">Damir Tokic · 2/12 · Sell</span><a href="https://seekingalpha.com/article/4973860" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag">Bear · AI credit</span></div>
+<div class="cnum down">7 notches</div>
+<h3>AI credit: ratings lag what CDS markets say</h3>
+<p class="src" style="margin:0">Compares today's gap with Lehman in 2008.</p>
+<ul class="tk">
+<li>Hyperscalers rated 4–6 notches above CDS-implied levels.</li>
+<li>Nvidia's gap is 7 notches; Oracle implied at B+.</li>
+<li>CoreWeave an early warning; Oracle a bigger trigger.</li>
+<li>Hedge with long-dated puts on hyperscalers.</li>
+</ul>
+<div class="foot"><span class="src">Eugenio Catone · 2/12 · bearish</span><a href="https://seekingalpha.com/article/4974097" target="_blank" rel="noopener">Read →</a></div>
+</article>
+<article class="card">
+<div class="top"><span class="tag">Cautious · liquidity</span></div>
+<div class="cnum flat">$42bn</div>
+<h3>The Fed's repo "warning": what it really says</h3>
+<p class="src" style="margin:0">The $99bn headline adds up three days of loans.</p>
+<ul class="tk">
+<li>The $42bn peak may be routine month-end stress.</li>
+<li>SOFR above reserve interest signals tighter liquidity.</li>
+<li>Stocks may fall further before a Fed turn, perhaps Q2 2027.</li>
+<li>Raise cash to buy bitcoin and chip ETFs on weakness.</li>
+</ul>
+<div class="foot"><span class="src">James Foord · 2/12 · cautious</span><a href="https://seekingalpha.com/article/4974064" target="_blank" rel="noopener">Read →</a></div>
+</article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="agenda-h">
+    <p class="desk">Agenda · Tel Aviv time</p>
+    <h2 id="agenda-h">The days ahead</h2>
+    <div class="agenda">
+      <div class="ag"><div class="d">Thu 3 Dec</div><ul><li>Huang at a public Senate Banking hearing on export controls</li><li>Before the open: Kroger, Dollar General, RBC, TD, CIBC, Brown-Forman, Hormel</li><li>15:30: US weekly jobless claims</li><li>Tesla annual meeting; DOJ comment deadline on Union Pacific–Norfolk Southern</li><li>17:25: TASE close</li><li>After 23:00: Veeva, Ulta, DocuSign, Samsara, SentinelOne, UiPath</li></ul></div>
+      <div class="ag"><div class="d">Fri 4 Dec</div><ul><li>15:30: US November jobs report (about +90k expected)</li><li>TASE short session, closes about 13:50</li></ul></div>
+      <div class="ag"><div class="d">Sun 6 Dec</div><ul><li>Eisenkot's coalition mandate ends (can be extended by two weeks)</li><li>Night of 6–7 Dec: Nasdaq starts 23-hour trading</li></ul></div>
+      <div class="ag"><div class="d">Mon 7 Dec</div><ul><li>Target date for swearing in Eisenkot's government</li><li>Fed in its pre-meeting blackout</li></ul></div>
+      <div class="ag"><div class="d">Later</div><ul><li>8–9 Dec: Fed meeting; decision 9 Dec at 21:00 (a hike is expected)</li><li>9 Dec: Broadcom Q4 results</li><li>Next week: Commerce Secretary Lutnick testifies</li><li>17 Dec: Micron fiscal Q1 results</li><li>Early January: Bank of Israel rate decision</li><li>10 Jan: US–China trade truce expires</li></ul></div>
+    </div>
+    <p class="src" style="margin-top:8px">Sources: earnings from Yahoo Finance's calendar for 3 December (BMO/AMC, no exact times); Thursday's events from Seeking Alpha and The Economist; Fed dates from Bloomberg; Nasdaq hours from Calcalist; coalition timetable from Bizportal. US Eastern time is 7 hours behind Tel Aviv (both on winter time).</p>
+  </section>
+
+  <section class="sec" aria-labelledby="wa-h">
+    <p class="desk">Share</p>
+    <h2 id="wa-h">The briefing in one message</h2>
+    <div class="panel">
+      <p style="margin:0">Copies this edition as a WhatsApp-ready text.</p>
+      <button class="btn" id="copyBtn" type="button">Copy message</button>
+      <div class="status" id="copyStatus" role="status"></div>
+      <textarea id="copyOut" hidden readonly aria-label="Briefing text"></textarea>
+    </div>
+  </section>
+
+<section class="sec" id="archives" aria-labelledby="arch-h">
+    <p class="desk">Archive</p>
+    <h2 id="arch-h">Archived edition · previous editions</h2>
+    <div class="panel">
+      <ul class="arch">
+        <li><span>Thursday 3 December 2026 · 06:15 · Morning edition</span><span class="cur">Archived edition</span></li>
+        <li><a href="2026-12-02-1705.html">Wednesday 2 December 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-12-02-0940.html">Wednesday 2 December 2026 · 09:40 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-12-01-1710.html">Tuesday 1 December 2026 · 17:10 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-12-01-0615.html">Tuesday 1 December 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-30-1705.html">Monday 30 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-27-1715.html">Friday 27 November 2026 · 17:15 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-27-0615.html">Friday 27 November 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-26-1705.html">Thursday 26 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-26-0615.html">Thursday 26 November 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-25-2350.html">Wednesday 25 November 2026 · 23:50 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-25-1710.html">Wednesday 25 November 2026 · 17:10 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-25-0611.html">Wednesday 25 November 2026 · 06:11 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-24-2350.html">Tuesday 24 November 2026 · 23:50 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-24-1710.html">Tuesday 24 November 2026 · 17:10 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-24-0615.html">Tuesday 24 November 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-23-2346.html">Monday 23 November 2026 · 23:46 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-23-1705.html">Monday 23 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-23-0612.html">Monday 23 November 2026 · 06:12 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-20-1710.html">Friday 20 November 2026 · 17:10 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-20-0611.html">Friday 20 November 2026 · 06:11 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-19-2344.html">Thursday 19 November 2026 · 23:44 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-19-1720.html">Thursday 19 November 2026 · 17:20 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-19-0615.html">Thursday 19 November 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-18-2350.html">Wednesday 18 November 2026 · 23:50 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-18-1705.html">Wednesday 18 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-18-0620.html">Wednesday 18 November 2026 · 06:20 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-17-2345.html">Tuesday 17 November 2026 · 23:45 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-17-1715.html">Tuesday 17 November 2026 · 17:15 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-17-0615.html">Tuesday 17 November 2026 · 06:15 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-16-2345.html">Monday 16 November 2026 · 23:45 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-16-1705.html">Monday 16 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-16-0625.html">Monday 16 November 2026 · 06:25 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-13-1720.html">Friday 13 November 2026 · 17:20 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-13-0620.html">Friday 13 November 2026 · 06:20 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-12-2350.html">Thursday 12 November 2026 · 23:50 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-12-1710.html">Thursday 12 November 2026 · 17:10 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-12-0955.html">Thursday 12 November 2026 · 09:55 · Afternoon edition (early run)</a><span class="src">archived</span></li>
+        <li><a href="2026-11-12-0950.html">Thursday 12 November 2026 · 09:50 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-12-0949.html">Thursday 12 November 2026 · 09:49 · Night edition (late, covers Wed 11 Nov)</a><span class="src">archived</span></li>
+        <li><a href="2026-11-10-2344.html">Tuesday 10 November 2026 · 23:44 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-10-1650.html">Tuesday 10 November 2026 · 16:50 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-10-0614.html">Tuesday 10 November 2026 · 06:14 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-09-2345.html">Monday 9 November 2026 · 23:45 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-09-1705.html">Monday 9 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-09-0920.html">Monday 9 November 2026 · 09:20 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-08-0605.html">Sunday 8 November 2026 · 06:05 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-07-2336.html">Saturday 7 November 2026 · 23:36 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-07-1650.html">Saturday 7 November 2026 · 16:50 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-07-0610.html">Saturday 7 November 2026 · 06:10 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-06-2340.html">Friday 6 November 2026 · 23:40 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-06-1715.html">Friday 6 November 2026 · 17:15 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-06-0610.html">Friday 6 November 2026 · 06:10 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-05-2350.html">Thursday 5 November 2026 · 23:50 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-05-1705.html">Thursday 5 November 2026 · 17:05 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-05-1202.html">Thursday 5 November 2026 · 12:02 · Midday market update</a><span class="src">archived</span></li>
+        <li><a href="2026-11-05-0610.html">Thursday 5 November 2026 · 06:10 · Morning edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-04-1700.html">Wednesday 4 November 2026 · 17:00 · Afternoon edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-03-2340.html">Tuesday 3 November 2026 · 23:40 · Night edition</a><span class="src">archived</span></li>
+        <li><a href="2026-11-03-1700.html">Tuesday 3 November 2026 · 17:00 · Afternoon edition</a><span class="src">archived</span></li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="gut">
+  <div class="wrap" style="display:grid;gap:14px">
+    <h2>Sources and method</h2>
+    <p class="legal">This is the morning edition for Thursday 3/12, written about 06:00–06:15 Tel Aviv. US indices, Nvidia, Salesforce and other single stocks are Wednesday's closing values (23:00 Tel Aviv) from Bloomberg quote pages; S&amp;P and Nasdaq futures, Treasuries, the dollar index, EUR/USD, USD/JPY, energy, gold, bitcoin, ether and Asian indices are Bloomberg readings from 05:42–06:04 Tel Aviv, with changes against the previous close or settlement. USD/ILS and EUR/ILS are Bloomberg's last New York quotes (22:58 Tel Aviv); the Bank of Israel representative rate (3.258) is from Globes. TA-35 and TA-125 closes are from Bloomberg; TASE sector moves from Globes' close report. Source differences: Salesforce's after-hours drop is given as −11% by Bloomberg and −9% to −10% by Seeking Alpha and Bizportal earlier in the evening; the later Bloomberg figure is used. Snowflake is +10% per Seeking Alpha (+9% per Bizportal). The C3.ai move is from a Bizportal headline only. The Hormuz ship and drone counts are from The New York Times as reported by Seeking Alpha and were not independently confirmed. Unavailable: TASE's government-bond pages loaded blank and froze the browser tab, so the Shahar card shows n/a and there is no Israel–US spread. Seeking Alpha stances are the authors' own (Red Wood's Buy and Tokic's Sell are explicit; the others are inferred from their Summary bullets). Bloomberg, FT and Economist pieces were read in full; Bizportal and Calcalist were read in Hebrew; Globes in English. Summaries are written for this page and link to the originals. Nothing here is investment advice.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var chips=document.querySelectorAll('.chip');
+  var cards=document.querySelectorAll('#cards .card');
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      var d=c.dataset.desk;
+      chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false');});
+      cards.forEach(function(k){k.hidden = d!=='all' && k.dataset.desk!==d;});
+    });
+  });
+
+
+var msg=[
+    "*Shekel & Street · Morning edition · Thu 3/12/2026 06:15*",
+    "",
+    "*Number of the day: -11%*",
+    "Salesforce falls after hours: record Q3 revenue ($11.6bn, +13%), but it guides to only 8-10% growth this quarter.",
+    "",
+    "*US (Wednesday close)*",
+    "1. Dow +0.6% (longest run in over a year), S&P flat, Nasdaq -0.4%, Nasdaq 100 -0.6%. VIX 18.4.",
+    "2. Nvidia -3.0% to $151.72 (-0.9% after hours) after its general counsel's hearing; Huang at a public Senate hearing today.",
+    "3. After hours: Snowflake +10% (product revenue +45%), Five Below +7%, C3.ai -18%.",
+    "4. Citi: S&P 500 at 8,300 by end-2027 (MS 8,700, Yardeni 9,000).",
+    "5. 10y Treasury 5.08% (+2bp). Fed decides 9 Dec; a hike is expected.",
+    "6. Nasdaq moves to 23-hour trading from the night of 6-7 Dec.",
+    "",
+    "*Asia overnight*",
+    "7. Kospi +3.2%, Nikkei +1.6%, Hang Seng -1.0%. Nasdaq futures +0.6%.",
+    "",
+    "*Israel*",
+    "8. TA-35 -0.3% to 4,056; banks -2.3%; Enlight +6.9%, Ormat +4.1%, Teva +2.6%.",
+    "9. Cellcom buys Icon Group (iDigital) for NIS 500m and will delist it.",
+    "10. Cal sale: Carasso Motors weighs a bid; Union teams with Centerbridge and Gallatin.",
+    "11. Dollar +0.8% to NIS 3.277 in late New York trade. Shahar yields n/a.",
+    "",
+    "*Energy & crypto*",
+    "12. Brent $95.4, holding gains; NYT: Iran hit 15 escorted ships in Hormuz in late November. Gold $3,666.",
+    "13. Bitcoin $59.4k (+0.4%), ether $1,664.",
+    "",
+    "*FT & Economist*",
+    "14. FT: Teter's \"alarming cluelessness\"; Exxon and Chevron favour debt cuts over drilling; Russia's debt costs soar; Buffett vs hedge funds.",
+    "15. Economist: Huang before the Senate, Trump floats an Nvidia stake; Tesla AGM and SpaceX merger; China's \"national team\"; Rubio's Ukraine warning; Israel removes settler outposts.",
+    "",
+    "*Seeking Alpha takeaways*",
+    "16. Broadcom Buy, 30% upside (Red Wood) · S&P 8,300-9,000 on broadening earnings (Cain Lee) · SMH Sell (Tokic) · AI credit ratings lag CDS (Catone) · Repo stress: buy weakness later (Foord).",
+    "",
+    "*Week ahead (Tel Aviv)*",
+    "Thu: Huang Senate hearing, Kroger, Tesla AGM; after 23:00 SentinelOne, DocuSign, Ulta · Fri 15:30: US jobs · Sun: Eisenkot mandate ends · 9 Dec 21:00: Fed; Broadcom.",
+    "",
+    "Sources: Bloomberg, FT, The Economist, Seeking Alpha, Globes, Calcalist, Bizportal, Yahoo Finance. Not investment advice."
+  ].join("\n");
+
+  var btn=document.getElementById('copyBtn'),out=document.getElementById('copyOut'),st=document.getElementById('copyStatus');
+  out.value=msg;
+  btn.addEventListener('click',function(){
+    function fallback(){out.hidden=false;out.focus();out.select();st.textContent="The text is selected. Copy it with your keyboard.";}
+    try{navigator.clipboard.writeText(msg).then(function(){st.textContent="Message copied.";},fallback);}catch(e){fallback();}
+  });
+})();
+</script>
+
+</body></html>
